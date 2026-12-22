@@ -372,6 +372,70 @@ class ProductTemplate implements PageTemplate
 
 ```
 
+### Fields of a special page
+
+A special page can have its own fields, whatever the template of the page: implement `HasFields`. When the special page
+is chosen, its fields are shown in a tab of the page form, named after the special page, and saved in the extras of the
+page, along with those of the template. Name them `extras.special.*`, so that they never share a key with a field of
+the template, and key their casts by their path in the extras.
+
+In `routes()`, `page()` gives the published page of the special page in the locale whose routes are registered: its
+fields can set the paths of the sub-routes, for each page and each locale. Saving a special page clears the route cache.
+
+```php
+<?php
+namespace App\Pages\Special;
+
+use Filament\Forms\Components\TextInput;
+use Illuminate\Http\Request;
+use Novius\LaravelFilamentPageManager\Contracts\HasFields;
+use Novius\LaravelFilamentPageManager\Contracts\Special;
+use Novius\LaravelFilamentPageManager\Facades\PageManager;
+use Novius\LaravelFilamentPageManager\Traits\IsSpecialPage;
+
+class Login implements HasFields, Special
+{
+    use IsSpecialPage;
+
+    public function key(): string
+    {
+        return 'login';
+    }
+
+    public function name(): string
+    {
+        return 'Login';
+    }
+
+    public function fields(): array
+    {
+        return [
+            TextInput::make('extras.special.forgot_password')
+                ->label('Path of the forgotten password form')
+                ->default('forgot-password')
+                ->required(),
+        ];
+    }
+
+    public function casts(): array
+    {
+        return [];
+    }
+
+    public function routes(): void
+    {
+        $path = $this->page()?->extras?->get('special.forgot_password');
+        if ($path !== null) {
+            $this->addRouteGet(
+                $path,
+                static fn (Request $request) => PageManager::render($request),
+                'page-manager.login.forgot-password'
+            );
+        }
+    }
+}
+```
+
 ## Guards
 
 Si vous voulez protéger certaines pages derrière des guards, il suffit d'ajouter dans la config `laravel-filament-page-manager.php`:

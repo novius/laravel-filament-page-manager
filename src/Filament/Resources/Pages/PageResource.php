@@ -26,6 +26,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rules\Unique;
 use Novius\LaravelFilamentActionPreview\Filament\Actions\PreviewAction;
+use Novius\LaravelFilamentPageManager\Contracts\HasFields;
 use Novius\LaravelFilamentPageManager\Contracts\PageTemplate;
 use Novius\LaravelFilamentPageManager\Contracts\Special;
 use Novius\LaravelFilamentPageManager\Facades\PageManager;
@@ -118,6 +119,7 @@ class PageResource extends Resource
                             ->label(trans('laravel-filament-page-manager::messages.panel_seo'))
                             ->schema(static::tabSeo()),
                         static::templateTab(),
+                        static::specialTab(),
                     ])
                     ->columns()
                     ->persistTabInQueryString(),
@@ -174,7 +176,13 @@ class PageResource extends Resource
                 ->native(false)
                 ->allowHtml()
                 ->getOptionLabelUsing(fn (?Special $value) => $value?->key())
-                ->afterStateUpdated(function (?Special $state, Set $set) {
+                ->afterStateUpdated(function (?Special $state, Set $set, Select $component) {
+                    $component
+                        ->getContainer()->getParentComponent()?->getContainer()
+                        ->getComponent('special_tab')
+                        ?->getChildSchema()
+                        ?->fill();
+
                     if ($state !== null) {
                         $slug = $state->pageSlug();
                         if ($slug !== null) {
@@ -287,6 +295,26 @@ class PageResource extends Resource
                 return $template === null;
             })
             ->key('template_tab');
+    }
+
+    /**
+     * The fields of the special page of the page, whatever its template (see HasFields).
+     */
+    protected static function specialTab(): Tab
+    {
+        return Tab::make('special_tab')
+            ->label(function (Get $get) {
+                $special = $get('special');
+
+                return $special instanceof Special ? $special->name() : trans('laravel-filament-page-manager::messages.special');
+            })
+            ->schema(function (Get $get) {
+                $special = $get('special');
+
+                return $special instanceof HasFields ? $special->fields() : [];
+            })
+            ->hidden(fn (Get $get) => ! $get('special') instanceof HasFields)
+            ->key('special_tab');
     }
 
     /**

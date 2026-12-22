@@ -37,6 +37,20 @@ trait IsSpecialPage
 
     protected ?Page $instancePage = null;
 
+    /**
+     * The published page of this special page in the locale, the current one by default: in routes(), the page of the
+     * locale whose routes are registered, to read its fields (see HasFields).
+     */
+    public function page(?string $locale = null): ?Page
+    {
+        $locale ??= app()->getLocale();
+        if ($this->instancePage?->locale !== $locale) {
+            $this->instancePage = PageManager::model()::getSpecialPage($this, $locale);
+        }
+
+        return $this->instancePage;
+    }
+
     protected function addRouteGet(string $subPath, array|string|callable $action, ?string $name = null): ?\Illuminate\Routing\Route
     {
         return $this->addRoute('get', $subPath, $action, $name);
@@ -49,11 +63,9 @@ trait IsSpecialPage
 
     protected function addRoute(string $method, string $subPath, array|string|callable $action, ?string $name = null): ?\Illuminate\Routing\Route
     {
-        if ($this->instancePage === null) {
-            $this->instancePage = PageManager::model()::getSpecialPage($this, app()->getLocale());
-        }
-        if ($this->instancePage !== null) {
-            return Route::$method($this->instancePage->slug.'/'.ltrim($subPath, '/'), $action)
+        $page = $this->page();
+        if ($page !== null) {
+            return Route::$method($page->slug.'/'.ltrim($subPath, '/'), $action)
                 ->middleware(HandlePages::class.':'.$this->key())
                 ->name($name ?? 'page-manager.'.$this->key().'.'.Str::slug($subPath));
         }

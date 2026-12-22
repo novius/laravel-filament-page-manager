@@ -18,6 +18,7 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 use Novius\LaravelFilamentPageManager\Casts\AsSpecialPage;
 use Novius\LaravelFilamentPageManager\Casts\AsTemplate;
+use Novius\LaravelFilamentPageManager\Contracts\HasFields;
 use Novius\LaravelFilamentPageManager\Contracts\PageTemplate;
 use Novius\LaravelFilamentPageManager\Contracts\Special;
 use Novius\LaravelFilamentPageManager\Facades\PageManager;
@@ -209,7 +210,12 @@ class Page extends Model
     public function getExtrasCasts(): array
     {
         /** @phpstan-ignore nullsafe.neverNull,nullCoalesce.expr */
-        return $this->template?->casts() ?? [];
+        $casts = $this->template?->casts() ?? [];
+        if ($this->special instanceof HasFields) {
+            $casts = array_merge($casts, $this->special->casts());
+        }
+
+        return $casts;
     }
 
     public function scopeHomepage(Builder|Page $query): void

@@ -3,6 +3,7 @@
 namespace Novius\LaravelFilamentPageManager\Tests;
 
 use Novius\LaravelFilamentPageManager\LaravelFilamentPageManagerServiceProvider;
+use Novius\LaravelFilamentPageManager\Tests\Fixtures\AdminPanelProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class TestCase extends Orchestra
@@ -19,6 +20,7 @@ abstract class TestCase extends Orchestra
     {
         return [
             LaravelFilamentPageManagerServiceProvider::class,
+            AdminPanelProvider::class,
         ];
     }
 }

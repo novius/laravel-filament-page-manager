@@ -5,7 +5,17 @@ All notable changes to `novius/laravel-filament-page-manager` will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/novius/laravel-filament-page-manager/compare/1.1.1...HEAD)
+## [Unreleased](https://github.com/novius/laravel-filament-page-manager/compare/1.2.0...HEAD)
+
+## [1.2.0](https://github.com/novius/laravel-filament-page-manager/compare/1.1.1...1.2.0) - 2026-12-22
+
+### Added
+
+- A special page can have its own fields, whatever the template of the page, by implementing `HasFields`: they are
+  shown in a tab of the page form when the special page is chosen, and saved in the extras of the page with their
+  casts, along with those of the template.
+- `page()` on the special pages using `IsSpecialPage`: their published page in the current locale or the one asked,
+  for instance to read its fields in `routes()`.
 
 ## [1.1.1](https://github.com/novius/laravel-filament-page-manager/compare/1.1.0...1.1.1) - 2026-11-26
 
